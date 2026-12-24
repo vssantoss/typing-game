@@ -171,6 +171,8 @@ export function renderGameScreen(ctx: AppContext, levelIndex: number): void {
     window.clearTimeout(hintTimer);
     if (phase !== 'question') return;
     hintTimer = window.setTimeout(() => {
+      // The kid left mid-question: the screen is gone, so end the loop here.
+      if (!screen.isConnected) return;
       danceHint();
       armHintTimer();
     }, 8000);
@@ -297,7 +299,10 @@ export function renderGameScreen(ctx: AppContext, levelIndex: number): void {
       sounds.sentenceDone();
       mascot.celebrate();
       burstConfetti(stage, 14);
-      window.setTimeout(showQuestionPhase, 700);
+      window.setTimeout(() => {
+        // Back was pressed during the celebration: don't build the question.
+        if (screen.isConnected) showQuestionPhase();
+      }, 700);
     } else if (phase === 'question') {
       phase = 'reward';
       engine = null;
@@ -307,6 +312,8 @@ export function renderGameScreen(ctx: AppContext, levelIndex: number): void {
       recordItemDone(settings.language, levelIndex, itemIndex);
       const lastItem = itemIndex >= items.length - 1;
       window.setTimeout(() => {
+        // Back was pressed during the celebration: don't open a playground.
+        if (!screen.isConnected) return;
         if (lastItem) sounds.victory();
         // the round is over — clear it so it doesn't ghost through the
         // party overlay or flash when the party fades out

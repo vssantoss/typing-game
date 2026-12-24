@@ -121,6 +121,8 @@ export function renderObjectsScreen(ctx: AppContext): void {
     window.clearTimeout(hintTimer);
     if (phase !== 'typing') return;
     hintTimer = window.setTimeout(() => {
+      // The kid left mid-word: the screen is gone, so end the loop here.
+      if (!screen.isConnected) return;
       peekHint();
       armHintTimer();
     }, 8000);
@@ -191,6 +193,8 @@ export function renderObjectsScreen(ctx: AppContext): void {
     burstConfetti(stage, 14);
     const lastItem = itemIndex >= items.length - 1;
     window.setTimeout(() => {
+      // Back was pressed during the celebration: don't open a playground.
+      if (!screen.isConnected) return;
       if (lastItem) sounds.victory();
       stage.innerHTML = '';
       board = null;
