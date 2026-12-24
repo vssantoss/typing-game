@@ -7,6 +7,7 @@ import { burstConfetti } from './celebration';
 import type { AppContext } from './context';
 import { createMascot } from './mascot';
 import { showPlayground } from './reward-playground';
+import { createTypingInput } from './typing-input';
 
 const TILE_COLORS = ['#ff6b6b', '#f4a261', '#ffd166', '#06d6a0', '#4cc9f0', '#9b5de5', '#f15bb5'];
 
@@ -100,42 +101,7 @@ export function renderGameScreen(ctx: AppContext, levelIndex: number): void {
   stage.className = 'stage';
   screen.appendChild(stage);
 
-  // Hidden input keeps the on-screen keyboard up on phones/tablets and is the
-  // single source of typed text (so dead keys and composition work).
-  const input = document.createElement('input');
-  input.className = 'hidden-input';
-  input.type = 'text';
-  input.autocapitalize = 'off';
-  input.autocomplete = 'off';
-  input.spellcheck = false;
-  input.setAttribute('autocorrect', 'off');
-  input.setAttribute('aria-hidden', 'true');
-  screen.appendChild(input);
-  // Never focus during the reward playground — focus would summon the mobile
-  // keyboard, and every toy tap would make it flicker hide/show.
-  const focusInput = () => {
-    if (phase === 'reward') return;
-    input.focus({ preventScroll: true });
-  };
-  screen.addEventListener('pointerdown', (ev) => {
-    sounds.unlock();
-    // Let real buttons and the mascot handle their own taps without stealing
-    // focus mid-press; refocus right after.
-    if ((ev.target as HTMLElement).closest('button, .mascot')) {
-      window.setTimeout(focusInput, 50);
-      return;
-    }
-    if (phase === 'reward') return;
-    // iOS hides the keyboard when the tap's default handling blurs the hidden
-    // input, then ignores the later out-of-gesture refocus — so block the
-    // default here and handle focus entirely inside the gesture.
-    ev.preventDefault();
-    // iOS also won't reopen a dismissed keyboard for focus() on an input that
-    // is already focused; cycling blur→focus within the gesture forces it.
-    if (document.activeElement === input) input.blur();
-    input.focus({ preventScroll: true });
-  });
-  input.addEventListener('blur', () => window.setTimeout(focusInput, 100));
+  const { input, focusInput } = createTypingInput(screen, () => phase === 'reward');
 
   const mascot = createMascot();
   screen.appendChild(mascot.el);
