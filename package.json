@@ -12,17 +12,17 @@
     "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/baloo-2": "^5.2.5",
-    "@fontsource-variable/nunito": "^5.2.5"
+    "@fontsource-variable/baloo-2": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1"
   },
   "devDependencies": {
-    "sharp": "^0.34.1",
+    "sharp": "^0.35.6",
     "typescript": "^5.8.3",
-    "vite": "^6.3.5",
-    "vite-plugin-pwa": "^1.0.0",
-    "vitest": "^3.1.4"
+    "vite": "^8.4.5",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild", "sharp"]
+    "onlyBuiltDependencies": ["sharp"]
   }
 }
