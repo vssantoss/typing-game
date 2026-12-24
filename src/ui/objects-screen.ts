@@ -130,8 +130,10 @@ export function renderObjectsScreen(ctx: AppContext): void {
 
   function handleEvents(events: EngineEvent[]): void {
     if (!board || !engine) return;
+    let progressed = false;
     for (const ev of events) {
       if (ev.type === 'correct') {
+        progressed = true;
         mistakes = 0;
         const tile = board.tiles[ev.index];
         tile.classList.remove('peek');
@@ -173,7 +175,9 @@ export function renderObjectsScreen(ctx: AppContext): void {
     }
     // onComplete may have cleared the engine mid-loop (reward phase)
     if (engine && board && !engine.done) setCaret(board, engine.cursor);
-    armHintTimer();
+    // Wrong keys don't count as progress, so they must not push the timed
+    // hint back; the three-mistakes rule covers a kid mashing keys.
+    if (progressed) armHintTimer();
   }
 
   input.addEventListener('input', () => {
