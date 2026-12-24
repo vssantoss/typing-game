@@ -13,3 +13,8 @@ Thumbs.db
 
 # logs
 *.log
+
+# agent config, kept local
+.claude/
+AGENTS.md
+CLAUDE.md
